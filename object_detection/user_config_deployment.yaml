@@ -1,0 +1,88 @@
+
+# =====================================================
+# DEPLOYMENT - ST YOLOX NANO
+# STM32N6570-DK
+# Classes: cat, dog
+# =====================================================
+
+operation_mode: deployment
+
+# =====================================================
+# MODELO QUANTIZADO
+# =====================================================
+
+model:
+  model_type: st_yoloxn
+
+  # Substituir pelo caminho real do modelo TFLite
+  model_path: C:/STM32AI/stm32ai-modelzoo-services/object_detection/tf/src/experiments_outputs/2026_12_01_14_21_35/quantized_models/quantized_model.tflite
+
+# =====================================================
+# CLASSES
+# =====================================================
+
+dataset:
+  class_names:
+    - cat
+    - dog
+
+# =====================================================
+# PREPROCESSAMENTO DA CAMERA
+# =====================================================
+
+preprocessing:
+  resizing:
+    interpolation: nearest
+    aspect_ratio: fit
+
+  color_mode: rgb
+
+# =====================================================
+# POSTPROCESSAMENTO DAS DETECCOES
+# =====================================================
+
+postprocessing:
+  confidence_thresh: 0.25
+  NMS_thresh: 0.5
+  IoU_eval_thresh: 0.5
+  max_detection_boxes: 10
+
+# =====================================================
+# FERRAMENTAS ST
+# =====================================================
+
+tools:
+  stedgeai:
+    optimization: balanced
+    on_cloud: False
+    path_to_stedgeai: C:/ST/STEdgeAI/4.0/Utilities/windows/stedgeai.exe
+
+  path_to_cubeIDE: C:/ST/STM32CubeIDE_2.2.0/STM32CubeIDE/stm32cubeide.exe
+
+# =====================================================
+# DEPLOYMENT NA PLACA
+# =====================================================
+
+deployment:
+  c_project_path: ../application_code/object_detection/STM32N6/
+  IDE: GCC
+  verbosity: 1
+
+  hardware_setup:
+    serie: STM32N6
+    board: STM32N6570-DK
+
+# =====================================================
+# MLFLOW
+# =====================================================
+
+mlflow:
+  uri: file:///C:/STM32AI/mlruns_cats_dogs_detection
+
+# =====================================================
+# HYDRA
+# =====================================================
+
+hydra:
+  run:
+    dir: ./tf/src/experiments_outputs/${now:%Y_%m_%d_%H_%M_%S}

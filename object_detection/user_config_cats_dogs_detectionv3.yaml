@@ -1,0 +1,147 @@
+
+# ============================================================
+# OBJECT DETECTION - GATOS E CACHORROS V2
+# STM32N6570-DK
+# Modelo: ST YOLOX Nano
+# Resolução: 320x320
+# ============================================================
+
+general:
+  project_name: Cats_Dogs_Detection_V2
+  logs_dir: logs
+  saved_models_dir: saved_models
+  display_figures: False
+  global_seed: 127
+
+# ============================================================
+# OPERAÇÃO
+# ============================================================
+
+operation_mode: training
+
+# ============================================================
+# MODELO
+# ============================================================
+
+model:
+  model_type: st_yoloxn
+  model_name: st_yoloxn_d033_w025
+  input_shape: (320, 320, 3)
+
+# ============================================================
+# DATASET COCO - ROBOFLOW V2
+# ============================================================
+
+dataset:
+  format: coco
+  dataset_name: coco
+
+  class_names:
+    - cat
+    - dog
+
+  download_data: False
+  exclude_unlabeled: True
+  max_detections: 20
+
+  train_images_path: ./datasets/cats_dogs_detectionv3/train
+  train_annotations_path: ./datasets/cats_dogs_detection/train/_annotations.coco.json
+
+  val_images_path: ./datasets/cats_dogs_detectionv3/valid
+  val_annotations_path: ./datasets/cats_dogs_detection/valid/_annotations.coco.json
+
+  test_images_path: ./datasets/cats_dogs_detectionv3/test
+  test_annotations_path: ./datasets/cats_dogs_detection/test/_annotations.coco.json
+
+# ============================================================
+# PREPROCESSAMENTO
+# ============================================================
+
+preprocessing:
+  rescaling:
+    scale: 1/255
+    offset: 0
+
+  resizing:
+    interpolation: nearest
+    aspect_ratio: fit
+
+  color_mode: rgb
+
+# ============================================================
+# DATA AUGMENTATION
+# ============================================================
+
+data_augmentation:
+
+  random_contrast:
+    factor: 0.20
+
+  random_brightness:
+    factor: 0.15
+
+  random_flip:
+    mode: horizontal
+
+  random_translation:
+    width_factor: 0.05
+    height_factor: 0.05
+    fill_mode: reflect
+    interpolation: nearest
+
+  random_rotation:
+    factor: 0.02
+    fill_mode: reflect
+    interpolation: nearest
+
+# ============================================================
+# TREINAMENTO
+# ============================================================
+
+training:
+  batch_size: 8
+  epochs: 2
+  dropout: null
+
+  optimizer:
+    Adam:
+      learning_rate: 0.0005
+
+  callbacks:
+
+    ReduceLROnPlateau:
+      monitor: val_loss
+      factor: 0.5
+      patience: 6
+      min_lr: 0.000001
+
+    EarlyStopping:
+      monitor: val_loss
+      patience: 20
+      restore_best_weights: True
+
+# ============================================================
+# POSTPROCESSAMENTO
+# ============================================================
+
+postprocessing:
+  confidence_thresh: 0.01
+  NMS_thresh: 0.5
+  IoU_eval_thresh: 0.5
+  max_detection_boxes: 20
+  plot_metrics: True
+
+# ============================================================
+# MLFLOW
+# ============================================================
+
+mlflow:
+  uri: file:///C:/STM32AI/mlruns_cats_dogs_detection
+
+# ============================================================
+# HYDRA
+# ============================================================
+
+hydra:
+  run:
+    dir: ./tf/src/experiments_outputs/${now:%Y_%m_%d_%H_%M_%S}

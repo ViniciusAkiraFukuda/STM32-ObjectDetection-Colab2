@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+outputs/
+experiments_outputs/
+mlruns/
+/datasets/
+/object_detection/datasets/
+*.pt
+*.pth
+*.onnx
+*.tflite
+*.zip
+constraints_runtime.txt
+.env
